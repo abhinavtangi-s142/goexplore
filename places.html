@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Explore destinations across India - Find popular places by state and district with GoExplore">
+    <title>Destinations - GoExplore</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+    <style>
+        /* Additional styles specific to places page */
+        .places-main {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+            padding-top: 2rem;
+        }
+
+        .filter-container {
+            margin-top: -40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .filter-section {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-title {
+            font-size: 1.75rem;
+            color: #212529;
+        }
+
+        .results-count {
+            color: #868e96;
+            font-size: 0.95rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #495057;
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .no-results h3 {
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-results p {
+            color: #6c757d;
+        }
+
+        /* Quick access section styling */
+        #initialState h3 {
+            color: #495057 !important;
+        }
+
+        /* Minimal button styling for secondary buttons */
+        .btn-secondary {
+            background: transparent;
+            color: #0a8270;
+            border: 2px solid #0a8270;
+        }
+
+        .btn-secondary:hover {
+            background: #0a8270;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">🌍</div>
+                    Go<span>Explore</span>
+                </a>
+
+                <div class="nav-menu">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="places.html" class="nav-link active">Places</a>
+                    <a href="index.html#contact" class="nav-link">Contact</a>
+
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search destinations...">
+                        <button type="button" aria-label="Search">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="menu-toggle" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title">Destinations</h1>
+            <p class="page-quote">"The world is a book, and those who do not travel read only one page." — Saint
+                Augustine</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="places-main">
+        <div class="container">
+            <!-- Filter Section -->
+            <div class="filter-container">
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label class="filter-label" for="stateSelect">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" style="display: inline; margin-right: 6px; vertical-align: -2px;">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                State
+                            </label>
+                            <select id="stateSelect" class="filter-select">
+                                <option value="">Select a State</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="districtSelect">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" style="display: inline; margin-right: 6px; vertical-align: -2px;">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                                </svg>
+                                District
+                            </label>
+                            <select id="districtSelect" class="filter-select" disabled>
+                                <option value="">Select a District</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group" style="flex: 0 0 auto;">
+                            <label class="filter-label">&nbsp;</label>
+                            <button id="searchBtn" class="btn btn-primary btn-lg" style="width: 100%;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="section" style="display: none; padding-top: 2rem;">
+                <div class="results-header">
+                    <div>
+                        <h2 id="resultsTitle" class="results-title">Popular Places</h2>
+                        <p id="resultsCount" class="results-count">0 destinations found</p>
+                    </div>
+                </div>
+
+                <div id="resultsGrid" class="results-grid">
+                    <!-- Results will be dynamically loaded -->
+                </div>
+            </section>
+
+            <!-- Initial State / No Results -->
+            <section id="initialState" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+                <div class="no-results">
+                    <div class="no-results-icon">🗺️</div>
+                    <h3>Discover Amazing Places</h3>
+                    <p>Select a state and district to explore popular destinations in that region.</p>
+                </div>
+
+                <!-- Quick Access - Popular States -->
+                <div style="margin-top: 2rem;">
+                    <h3
+                        style="text-align: center; margin-bottom: 1.5rem; color: #495057; font-size: 1.1rem; font-weight: 600;">
+                        Quick Access: Popular States</h3>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+                        <button onclick="quickSelect('Rajasthan')" class="btn btn-secondary">Rajasthan</button>
+                        <button onclick="quickSelect('Kerala')" class="btn btn-secondary">Kerala</button>
+                        <button onclick="quickSelect('Goa')" class="btn btn-secondary">Goa</button>
+                        <button onclick="quickSelect('Uttar Pradesh')" class="btn btn-secondary">Uttar Pradesh</button>
+                        <button onclick="quickSelect('Maharashtra')" class="btn btn-secondary">Maharashtra</button>
+                        <button onclick="quickSelect('Karnataka')" class="btn btn-secondary">Karnataka</button>
+                        <button onclick="quickSelect('Tamil Nadu')" class="btn btn-secondary">Tamil Nadu</button>
+                        <button onclick="quickSelect('Ladakh')" class="btn btn-secondary">Ladakh</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Brand -->
+                <div class="footer-brand">
+                    <div class="footer-logo">Go<span>Explore</span></div>
+                    <p class="footer-description">
+                        Your ultimate travel companion for exploring India's most beautiful destinations.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="places.html">Destinations</a></li>
+                        <li><a href="index.html#contact">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="footer-title">Contact Us</h4>
+                    <ul class="footer-links">
+                        <li>📧 hello@goexplore.com</li>
+                        <li>📞 +91 98765 43210</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 GoExplore-Night Coders. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Supabase SDK & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase-client.js"></script>
+
+    <!-- Places Script -->
+    <script src="places.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Quick select function for popular states
+        function quickSelect(state) {
+            const stateSelect = document.getElementById('stateSelect');
+            stateSelect.value = state;
+            handleStateChange();
+
+            // Hide initial state section
+            document.getElementById('initialState').style.display = 'none';
+
+            setTimeout(() => {
+                handleSearch();
+            }, 200);
+        }
+
+        // Override display results to hide initial state
+        const originalDisplayResults = displayResults;
+        displayResults = function (places, state, district) {
+            document.getElementById('initialState').style.display = 'none';
+            originalDisplayResults(places, state, district);
+        };
+    </script>
+</body>
+
+</html>

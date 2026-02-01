@@ -1,0 +1,2 @@
+const SUPABASE_URL = 'https://nibpxshhetafovdaeirh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5pYnB4c2hoZXRhZm92ZGFlaXJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk5MDY4MjUsImV4cCI6MjA4NTQ4MjgyNX0.X6quQzfWDzvIxb1pd9MzKvqM_jZSweYlSpt66dCRkwE';

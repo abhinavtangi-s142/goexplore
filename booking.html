@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book your travel - Transport, Hotels and more with GoExplore">
+    <title>Book Your Trip - GoExplore</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+    <style>
+        /* Booking Page Specific Styles */
+        .booking-main {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding-bottom: 4rem;
+        }
+
+        .booking-header {
+            background: var(--gradient-primary);
+            padding: calc(80px + 2rem) 0 3rem;
+            text-align: center;
+            color: white;
+        }
+
+        .destination-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .step-panel {
+            display: none;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.5s ease;
+        }
+
+        .step-panel.slide-enter-active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        #confettiContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .animated-check {
+            width: 120px;
+            height: 120px;
+        }
+
+        .animated-check svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #0a8270;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .checkmark-check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            stroke: #0a8270;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .hotel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .booking-summary {
+            background: linear-gradient(135deg, #0a8270 0%, #0fb89c 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .booking-summary h4 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .booking-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Confetti Container -->
+    <div id="confettiContainer"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">🌍</div>
+                    Go<span>Explore</span>
+                </a>
+
+                <div class="nav-menu">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="places.html" class="nav-link">Places</a>
+                    <a href="index.html#contact" class="nav-link">Contact</a>
+                </div>
+
+                <button class="menu-toggle" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Booking Header -->
+    <section class="booking-header">
+        <div class="destination-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="destinationDisplay">Loading...</span>
+        </div>
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Book Your Trip</h1>
+        <p style="opacity: 0.9;">Complete your booking in just a few simple steps</p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="booking-main">
+        <div class="container">
+            <div class="booking-container">
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step-indicator-progress"></div>
+
+                    <div class="step-item active">
+                        <div class="step-circle">1</div>
+                        <span class="step-label">Transport</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-circle">2</div>
+                        <span class="step-label">Hotels</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-circle">3</div>
+                        <span class="step-label">Payment</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-circle">4</div>
+                        <span class="step-label">Confirmation</span>
+                    </div>
+                </div>
+
+                <!-- Step 1: Transport -->
+                <div id="step1" class="step-panel">
+                    <div class="step-content">
+                        <h2 class="step-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" style="display: inline; vertical-align: -4px; margin-right: 8px;">
+                                <rect x="1" y="3" width="15" height="13" rx="2" ry="2"></rect>
+                                <path d="M16 8h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"></path>
+                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                            </svg>
+                            Choose Your Transport
+                        </h2>
+
+                        <!-- Transport Mode Selection -->
+                        <div class="transport-options">
+                            <div class="transport-option" data-mode="train">
+                                <div class="transport-option-icon">🚂</div>
+                                <div class="transport-option-label">Train</div>
+                            </div>
+                            <div class="transport-option" data-mode="bus">
+                                <div class="transport-option-icon">🚌</div>
+                                <div class="transport-option-label">Bus</div>
+                            </div>
+                            <div class="transport-option" data-mode="flight">
+                                <div class="transport-option-icon">✈️</div>
+                                <div class="transport-option-label">Flight</div>
+                            </div>
+                            <div class="transport-option" data-mode="car">
+                                <div class="transport-option-icon">🚗</div>
+                                <div class="transport-option-label">Car</div>
+                            </div>
+                        </div>
+
+                        <!-- Journey Details -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Destination</label>
+                                <input type="text" id="destinationInput" class="form-input" disabled readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Boarding Point</label>
+                                <input type="text" id="boardingPoint" class="form-input" placeholder="Enter your city"
+                                    list="boardingPointsList">
+                                <datalist id="boardingPointsList"></datalist>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Travel Date</label>
+                                <input type="date" id="travelDate" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preferred Time</label>
+                                <select id="travelTime" class="form-input">
+                                    <option value="06:00">Morning (6 AM - 12 PM)</option>
+                                    <option value="12:00">Afternoon (12 PM - 6 PM)</option>
+                                    <option value="18:00">Evening (6 PM - 12 AM)</option>
+                                    <option value="00:00">Night (12 AM - 6 AM)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="searchTicketsBtn" class="btn btn-primary btn-lg"
+                            style="width: 100%; margin-top: 1rem;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            Search Tickets
+                        </button>
+
+                        <!-- Ticket Results -->
+                        <div id="ticketResults" class="ticket-options" style="display: none; margin-top: 2rem;"></div>
+
+                        <!-- Confirm Button -->
+                        <button id="confirmTransportBtn" class="btn btn-accent btn-lg"
+                            style="width: 100%; margin-top: 1.5rem; display: none;">
+                            Continue to Hotels
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Hotels -->
+                <div id="step2" class="step-panel">
+                    <div class="step-content">
+                        <h2 class="step-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" style="display: inline; vertical-align: -4px; margin-right: 8px;">
+                                <path d="M3 22V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14"></path>
+                                <path d="M3 10h18"></path>
+                                <path d="M10 6V2"></path>
+                                <path d="M14 6V2"></path>
+                            </svg>
+                            Choose Your Stay
+                        </h2>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Check-in Date</label>
+                                <input type="date" id="hotelCheckIn" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Check-out Date</label>
+                                <input type="date" id="hotelCheckOut" class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Hotel Results -->
+                        <div id="hotelResults" class="hotel-grid"></div>
+
+                        <!-- Buttons -->
+                        <div class="step-buttons">
+                            <button id="skipHotelBtn" class="btn btn-secondary btn-lg">
+                                Skip Hotel
+                            </button>
+                            <button id="confirmHotelBtn" class="btn btn-accent btn-lg" style="display: none;">
+                                Continue to Payment
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Payment -->
+                <div id="step3" class="step-panel">
+                    <div class="step-content">
+                        <h2 class="step-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" style="display: inline; vertical-align: -4px; margin-right: 8px;">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                <line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                            Complete Payment
+                        </h2>
+
+                        <!-- Booking Summary -->
+                        <div class="booking-summary">
+                            <h4>📋 Booking Summary</h4>
+                            <div class="booking-summary-row">
+                                <span>Destination</span>
+                                <span id="summaryDestination">-</span>
+                            </div>
+                            <div class="booking-summary-row">
+                                <span>From</span>
+                                <span id="summaryFrom">-</span>
+                            </div>
+                            <div class="booking-summary-row">
+                                <span>Date</span>
+                                <span id="summaryDate">-</span>
+                            </div>
+                            <div class="booking-summary-row">
+                                <span>Transport</span>
+                                <span id="summaryTransport">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Bill Summary -->
+                        <div class="bill-summary" id="billDetails">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <!-- Payment Section -->
+                        <div class="payment-section">
+                            <h4 class="payment-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" style="display: inline; vertical-align: -3px; margin-right: 8px;">
+                                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                                </svg>
+                                Pay with UPI
+                            </h4>
+                            <div class="upi-input-group">
+                                <input type="text" id="upiInput" class="form-input"
+                                    placeholder="Enter UPI ID (e.g., name@upi)">
+                                <button id="payNowBtn" class="btn btn-accent btn-lg">
+                                    Pay Now
+                                </button>
+                            </div>
+                            <p style="color: #868e96; font-size: 0.85rem; margin-top: 1rem; text-align: center;">
+                                🔒 Your payment is secure and encrypted
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirmation -->
+                <div id="step4" class="step-panel">
+                    <div class="step-content">
+                        <div class="confirmation-section">
+                            <!-- Animated Checkmark -->
+                            <div class="success-checkmark">
+                                <div class="animated-check">
+                                    <svg viewBox="0 0 52 52">
+                                        <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none" />
+                                        <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <h2 class="confirmation-title">Booking Confirmed!</h2>
+                            <p class="confirmation-subtitle">Your trip has been successfully booked. Get ready for an
+                                amazing adventure!</p>
+
+                            <!-- Ticket Details -->
+                            <div class="ticket-details">
+                                <div class="ticket-detail-row">
+                                    <span class="ticket-detail-label">Booking ID</span>
+                                    <span id="ticketBookingId" class="ticket-detail-value"
+                                        style="color: #0a8270; font-family: monospace;">-</span>
+                                </div>
+                                <div class="ticket-detail-row">
+                                    <span class="ticket-detail-label">Destination</span>
+                                    <span id="ticketDestination" class="ticket-detail-value">-</span>
+                                </div>
+                                <div class="ticket-detail-row">
+                                    <span class="ticket-detail-label">From</span>
+                                    <span id="ticketFrom" class="ticket-detail-value">-</span>
+                                </div>
+                                <div class="ticket-detail-row">
+                                    <span class="ticket-detail-label">Travel Date</span>
+                                    <span id="ticketDate" class="ticket-detail-value">-</span>
+                                </div>
+                                <div class="ticket-detail-row">
+                                    <span class="ticket-detail-label">Transport</span>
+                                    <span id="ticketTransport" class="ticket-detail-value">-</span>
+                                </div>
+                                <div id="hotelRow" class="ticket-detail-row">
+                                    <span class="ticket-detail-label">Hotel</span>
+                                    <span id="ticketHotel" class="ticket-detail-value">-</span>
+                                </div>
+                                <div class="ticket-detail-row"
+                                    style="margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #dee2e6;">
+                                    <span class="ticket-detail-label" style="font-weight: 700;">Total Paid</span>
+                                    <span id="ticketAmount" class="ticket-detail-value"
+                                        style="color: #0a8270; font-size: 1.25rem;">-</span>
+                                </div>
+                            </div>
+
+                            <!-- Download Button -->
+                            <button id="downloadTicketBtn" class="btn btn-primary btn-lg">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Download Ticket
+                            </button>
+
+                            <a href="index.html" class="btn btn-secondary btn-lg" style="margin-top: 1rem;">
+                                Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p class="footer-copyright">© 2026 GoExplore.-Night Coders All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Supabase SDK & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase-client.js"></script>
+
+    <!-- Booking Script -->
+    <script src="booking.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
